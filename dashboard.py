@@ -75,7 +75,7 @@ def generation_request(payload):
     config = read_json(folder / 'run.json', {})
     data = Path(config.get('data', ROOT / 'data' / run))
     command = [sys.executable, str(ROOT / 'generate.py'), '--checkpoint', str(folder / 'latest.pt'),
-            '--tokenizer', str(data / 'tokenizer.json'), '--prompt', prompt, '--tokens', str(tokens),
+            '--tokenizer', str(data / 'tokenizer.json'), f'--prompt={prompt}', '--tokens', str(tokens),
             '--temperature', str(temperature), '--device', 'cpu', '--json']
     sources = []
     if messages is not None:

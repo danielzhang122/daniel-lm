@@ -244,6 +244,18 @@ class ToolTests(unittest.TestCase):
                 if __import__('os').name=='nt':
                     with self.assertRaises(PermissionError): replace_checkpoint(new,dest,tries=2,wait=0.01)
 
+    def test_checkpoint_is_flushed_to_disk_before_it_replaces_the_old_one(self):
+        from unittest import mock
+        from training_utils import replace_checkpoint
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);dest=root/'latest.pt';new=root/'latest.tmp'
+            dest.write_bytes(b'old');new.write_bytes(b'new')
+            def flushed(fd): self.assertEqual(dest.read_bytes(),b'old')  # must happen before the swap
+            with mock.patch('os.fsync',side_effect=flushed) as sync:
+                replace_checkpoint(new,dest)
+            sync.assert_called_once()
+            self.assertEqual(dest.read_bytes(),b'new')
+
     def test_eval_rag_scores_replies(self):
         from eval_rag import score,summarize
         ex=lambda answers,target:{'answerable':bool(answers),'answers':answers,
@@ -286,6 +298,10 @@ class ToolTests(unittest.TestCase):
             self.assertEqual(chat['answer_loss'],base['answer_loss'])
             self.assertEqual((chat['questions'],chat['answerable'],chat['unanswerable'],len(chat['samples'])),(3,2,1,1))
             self.assertEqual(chat,evaluate(root/'dialogue.pt',root,questions=5,tokens=4,samples=1,log=lambda *_:None)|{'seconds':chat['seconds']})
+            short=GPT(vocab_size=tok.get_vocab_size(),context=8,width=32,layers=1,heads=2)
+            torch.save({'config':short.config,'model':short.state_dict(),'step':7,
+                        'data':{'tokenizer_sha256':digest}},root/'short.pt')
+            with self.assertRaisesRegex(SystemExit,'context'): evaluate(root/'short.pt',root,log=lambda *_:None)
             (root/'metadata.json').write_text(json.dumps({'tokenizer_sha256':'other'}))
             with self.assertRaises(SystemExit): evaluate(root/'dialogue.pt',root,log=lambda *_:None)
 

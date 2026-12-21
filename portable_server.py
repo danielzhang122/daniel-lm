@@ -57,7 +57,7 @@ class Handler(BaseHTTPRequestHandler):
         if not LOCK.acquire(False): self.reply(409,{'error':'Already generating'});return
         try:
             result=subprocess.run([sys.executable,str(ROOT/'generate.py'),'--checkpoint',str(ROOT/'model.pt'),'--tokenizer',str(ROOT/'tokenizer.json'),
-                '--prompt',prompt,'--tokens','80','--device','cpu','--json'],capture_output=True,text=True,encoding='utf-8',timeout=120,
+                f'--prompt={prompt}','--tokens','80','--device','cpu','--json'],capture_output=True,text=True,encoding='utf-8',timeout=120,
                 env={**os.environ,'PYTHONIOENCODING':'utf-8'})
             self.reply(200,json.loads(result.stdout)) if not result.returncode else self.reply(500,{'error':'Generation failed; check model and tokenizer files'})
         except (OSError,ValueError,subprocess.TimeoutExpired): self.reply(500,{'error':'Generation failed or timed out'})

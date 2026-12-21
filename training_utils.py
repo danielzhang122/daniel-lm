@@ -1,5 +1,6 @@
 """Deterministic block coverage and a schedule independent of run length."""
 import math
+import os
 import time
 import numpy as np
 
@@ -69,6 +70,8 @@ def optimizer_state_with_backend(state, backend):
 def replace_checkpoint(temp, dest, tries=60, wait=1.0):
     """Move a finished save into place. On Windows this fails while another program (the dashboard, an
     evaluation) has the old file open, so retry for about a minute instead of crashing the training run."""
+    with temp.open('rb+') as saved:
+        os.fsync(saved.fileno())  # or a power cut can leave the new name pointing at unwritten data
     for attempt in range(tries):
         try:
             return temp.replace(dest)

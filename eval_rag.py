@@ -98,6 +98,9 @@ def evaluate(checkpoint, data, questions=300, tokens=40, device='cpu', samples=5
     rows = [r for r in rows if r.get('source') == 'squad_v2']
     if not rows:
         raise SystemExit('No SQuAD examples in this dataset\'s val split (prepare it with --rag-examples).')
+    longest = max(len(r['ids']) for r in rows) - 1  # the last token is only ever a target
+    if longest > model.config['context']:
+        raise SystemExit(f"Examples need a context of {longest} tokens; this checkpoint has {model.config['context']}.")
     started = time.perf_counter()
     result = dict(checkpoint=str(checkpoint), step=step, phase=phase, data=str(data), val_examples=len(rows),
                   answer_loss=answer_loss(model, rows, device))

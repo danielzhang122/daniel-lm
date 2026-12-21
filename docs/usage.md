@@ -176,7 +176,7 @@ python prepare_dialogue.py --tokenizer E:/wiki-llm/data/full/tokenizer.json --ou
 python eval_rag.py --checkpoint runs/big-chat/latest.pt --questions 300
 python eval_rag.py --checkpoint runs/big/latest.pt --questions 0      # answer loss only, to pick a starting checkpoint
 ```
-- **Answer loss:** the loss on the answer tokens only, over every held-out SQuAD example (about 4 minutes on the CPU). It works for any checkpoint; lower is better.
+- **Answer loss:** the loss on the answer tokens only, over every held-out SQuAD example (about 4 minutes on the CPU). It works for any checkpoint whose context is at least as long as the dataset's examples; lower is better.
 - **For dialogue-trained checkpoints** it also has the model reply to each question, always picking the most likely next token so results repeat, and reports:
   - **answer found:** answerable questions whose reply contains a correct answer, ignoring case, punctuation and "a/an/the".
   - **right passage:** answerable questions whose reply cites the passage number the answer is in.

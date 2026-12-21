@@ -37,9 +37,33 @@ class DashboardTests(unittest.TestCase):
             prompt = 'Text; $(not a command) <script>test</script>'
             command = dashboard.generation_command({'run': 'full', 'prompt': prompt})
             self.assertEqual(command[command.index('--device')+1], 'cpu')
-            self.assertEqual(command[command.index('--prompt')+1], prompt)
+            self.assertIn('--prompt=' + prompt, command)
             self.assertEqual(command[command.index('--tokenizer')+1].replace('\\', '/'),
                              'E:/wiki-llm/data/full/tokenizer.json')
+
+    def test_prompt_starting_with_a_dash_reaches_generate(self):
+        import contextlib, hashlib, io, sys
+        import torch
+        import generate
+        from model import GPT
+        from test_tools import tokenizer
+        with tempfile.TemporaryDirectory() as temp, patch.object(dashboard, 'ROOT', Path(temp)):
+            folder = Path(temp) / 'runs' / 'tiny'
+            folder.mkdir(parents=True)
+            tok = tokenizer(); tok.save(str(folder / 'tokenizer.json'))
+            model = GPT(vocab_size=tok.get_vocab_size(), context=16, width=32, layers=1, heads=2)
+            torch.save(dict(config=model.config, model=model.state_dict(), step=1, data={'tokenizer_sha256':
+                hashlib.sha256((folder / 'tokenizer.json').read_bytes()).hexdigest()}), folder / 'latest.pt')
+            (folder / 'run.json').write_text(json.dumps({'data': str(folder)}))
+            for prompt in ('-hello', '--help'):
+                command = dashboard.generation_command({'run': 'tiny', 'prompt': prompt, 'tokens': 1})
+                threads, out = torch.get_num_threads(), io.StringIO()
+                try:
+                    with patch.object(sys, 'argv', command[1:]), contextlib.redirect_stdout(out):
+                        generate.main()
+                finally:
+                    torch.set_num_threads(threads)
+                self.assertTrue(json.loads(out.getvalue())['text'].startswith(prompt))
 
     def test_retrieval_adds_passages_to_the_last_message_only(self):
         found=[dict(id=7,title='France',url='u',text='Paris is the capital of France.')]
