@@ -17,7 +17,7 @@ in case the world actually ends, i'd like a quick little everything guide on han
 
 **the goal:** an offline companion that can hold simple conversations and help find information in a saved reference library. It's trained on my own hardware and runs locally, with no subscription or internet needed. the tokenizer isn't my code: it's huggingface's `tokenizers` library, trained on my wikipedia data to learn its vocabulary. huggingface's `datasets` downloads the data, and pytorch's autograd does the backprop. (to be changed, see below)
 
-i intend to eventually rewrite the backprop myself, or at least try to. i was told it would be a good exercise. to help teach me, i had claude generate me [this study guide](docs/llm-study-guide.md) in order to get me up to speed on how language models work at a lower level. essentially i'm using an llm to learn about llms so i can make an llm.
+i intend to eventually rewrite the backprop myself, or at least try to. i was told it would be a good exercise. to help teach me, i had claude generate me a study guide in order to get me up to speed on how language models work at a lower level. essentially i'm using an llm to learn about llms so i can make an llm.
 
 **the model:** a byte-level BPE tokenizer (huggingface's `tokenizers` library, with a vocabulary trained on this data) and a GPT-style decoder trained from random weights (no pretrained weights). 16,384-token vocabulary, tied input/output embeddings. Built for an RTX 4070 Ti (12 GB). two sizes so far:
 

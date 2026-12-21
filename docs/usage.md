@@ -40,7 +40,6 @@ Expect limited ability from models this small: repetition, weak reasoning and ma
 | `export_model.py`, `portable_server.py`, `verify_bundle.py` | Package the model to run offline on another machine |
 | `bench_training.py` | Training speed benchmark |
 | `tests/` | Unit tests |
-| [llm-study-guide.md](llm-study-guide.md) | Beginner guide to how all of this works |
 
 ## Setup (PowerShell, Python 3.13)
 
